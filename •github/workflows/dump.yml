@@ -1,16 +1,18 @@
 name: dump
 on: push
 jobs:
-  d:
+  dump:
     runs-on: ubuntu-latest
-    env:
-      GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '6.0.x'
-      - run: bash d.sh
+      - run: curl -L -o libil2cpp.so https://github.com/maleskivictor37-hue/Ff-dump/releases/download/V1/libil2cpp.so
+      - run: curl -L -o global-metadata.dat https://github.com/maleskivictor37-hue/Ff-dump/releases/download/V1/global-metadata.dat
+      - run: curl -L -o d.zip https://github.com/Perfare/Il2CppDumper/releases/download/v6.7.40/Il2CppDumper-net6-v6.7.40.zip
+      - run: unzip -q d.zip -d d
+      - run: mkdir -p out
+      - run: dotnet d/Il2CppDumper.dll libil2cpp.so global-metadata.dat out/
       - uses: actions/upload-artifact@v4
         with:
           name: dump-cs
