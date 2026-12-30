@@ -1,0 +1,41 @@
+name: dump-cs
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baixar arquivos da Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download --pattern "libil2cpp.so" --pattern "global-metadata.dat"
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '6.0.x'
+
+      - name: Baixar e rodar Il2CppDumper
+        run: |
+          URL=$(curl -s https://api.github.com/repos/Perfare/Il2CppDumper/releases/latest | grep -oE 'https://github\.com/Perfare/Il2CppDumper/releases/download/[^"]+\.zip' | grep -iE 'net6|linux' | head -1)
+          curl -sL "$URL" -o dumper.zip
+          unzip -q dumper.zip -d dumper
+          mkdir -p out
+          if [ -f dumper/Il2CppDumper.dll ]; then
+            dotnet dumper/Il2CppDumper.dll libil2cpp.so global-metadata.dat out/
+          else
+            BIN=$(find dumper -type f -executable | head -1)
+            chmod +x "$BIN"
+            "$BIN" libil2cpp.so global-metadata.dat out/
+          fi
+
+      - name: Salvar dump.cs
+        uses: actions/upload-artifact@v4
+        with:
+          name: dump-cs
+          path: out/dump.cs
