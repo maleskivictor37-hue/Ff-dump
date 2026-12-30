@@ -1,18 +1,16 @@
 name: dump
-on: workflow_dispatch
+on: push
 jobs:
-  dump:
+  d:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '6.0.x'
-      - run: GH_TOKEN=${{ github.token }} gh release download V1
-      - run: curl -sL $(curl -s https://api.github.com/repos/Perfare/Il2CppDumper/releases/latest | grep -o 'https://[^"]*net6[^"]*\.zip' | head -1) -o d.zip
-      - run: unzip -q d.zip -d d
-      - run: mkdir -p out
-      - run: dotnet d/Il2CppDumper.dll libil2cpp.so global-metadata.dat out/
+      - run: bash d.sh
       - uses: actions/upload-artifact@v4
         with:
           name: dump-cs
